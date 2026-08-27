@@ -106,6 +106,12 @@ Los siguientes endpoints no requieren autenticación:
 
 Todos los demás endpoints requieren autenticación JWT válida.
 
+## Financial search authorization
+
+`PAGOS_CONSULTA` is the dedicated, least-privilege Keycloak realm role for read-only access to
+`GET /api/v1/payments/pagos/search`. The API Gateway and payments-service both enforce this role.
+It does not grant access to any other payment endpoint.
+
 ## Construcción del Proyecto
 
 Para construir el proyecto:

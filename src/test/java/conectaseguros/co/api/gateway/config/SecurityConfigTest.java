@@ -2,6 +2,7 @@ package conectaseguros.co.api.gateway.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.mockJwt;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.springSecurity;
 
@@ -160,6 +161,14 @@ class SecurityConfigTest {
                     .exchange()
                     .expectStatus().isUnauthorized();
         }
+
+        @Test
+        @DisplayName("GET payment search requires authentication (returns 401)")
+        void paymentSearchRequiresAuth() {
+            webTestClient().get().uri("/api/v1/payments/pagos/search")
+                    .exchange()
+                    .expectStatus().isUnauthorized();
+        }
     }
 
     @Nested
@@ -176,6 +185,15 @@ class SecurityConfigTest {
                     .build();
             given(reactiveJwtDecoder.decode("test-consultant-token"))
                     .willReturn(Mono.just(consultantJwt));
+
+            Jwt paymentsReadJwt = Jwt.withTokenValue("test-payments-read-token")
+                    .header("alg", "RS256")
+                    .claim("realm_access", Map.of("roles", List.of("PAGOS_CONSULTA")))
+                    .issuedAt(Instant.now())
+                    .expiresAt(Instant.now().plusSeconds(3600))
+                    .build();
+            given(reactiveJwtDecoder.decode("test-payments-read-token"))
+                    .willReturn(Mono.just(paymentsReadJwt));
         }
 
         @Test
@@ -218,6 +236,30 @@ class SecurityConfigTest {
                     .expectStatus().value(status ->
                             assertThat(status).isNotIn(401, 403)
                     );
+        }
+
+        @Test
+        @DisplayName("Nonfinancial realm role: GET payment search returns 403 Forbidden")
+        void consultantCannotSearchPayments() {
+            serverClient()
+                    .get().uri("/api/v1/payments/pagos/search")
+                    .header("Authorization", "Bearer test-consultant-token")
+                    .exchange()
+                    .expectStatus().isForbidden();
+            then(reactiveJwtDecoder).should().decode("test-consultant-token");
+        }
+
+        @Test
+        @DisplayName("PAGOS_CONSULTA realm claim: GET payment search is authorized")
+        void financialReadRoleCanSearchPayments() {
+            serverClient()
+                    .get().uri("/api/v1/payments/pagos/search")
+                    .header("Authorization", "Bearer test-payments-read-token")
+                    .exchange()
+                    .expectStatus().value(status ->
+                            assertThat(status).isNotIn(401, 403)
+                    );
+            then(reactiveJwtDecoder).should().decode("test-payments-read-token");
         }
 
         @Test

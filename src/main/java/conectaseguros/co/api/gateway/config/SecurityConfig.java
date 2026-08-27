@@ -92,6 +92,9 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.PUT, "/api/**").hasAnyRole("ADMIN", "CARTERA")
                         .pathMatchers(HttpMethod.PATCH, "/api/**").hasAnyRole("ADMIN", "CARTERA")
                         .pathMatchers(HttpMethod.DELETE, "/api/**").hasAnyRole("ADMIN", "CARTERA")
+                        // Financial payment search is limited to the dedicated read role.
+                        .pathMatchers(HttpMethod.GET, "/api/v1/payments/pagos/search")
+                        .hasRole("PAGOS_CONSULTA")
                         // Everything else requires authentication
                         .anyExchange().authenticated()
                 )
