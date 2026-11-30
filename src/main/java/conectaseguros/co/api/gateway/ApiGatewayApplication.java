@@ -1,6 +1,7 @@
 package conectaseguros.co.api.gateway;
 
 import io.github.cdimascio.dotenv.Dotenv;
+import java.io.File;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -13,8 +14,13 @@ public class ApiGatewayApplication {
     static void main(String[] args) {
         // Load .env for dev profile BEFORE Spring Boot starts
         if (isDevProfile()) {
+            // Working directory differs by launcher: IDE run configs often use the
+            // monorepo root (needs "./api-gateway"), while `./gradlew bootRun` uses
+            // this module's own root (needs "./"). Probe for the real file instead
+            // of hardcoding one.
+            String dotenvDir = new File("api-gateway", ".env").isFile() ? "./api-gateway" : "./";
             Dotenv dotenv = Dotenv.configure()
-                    .directory("./api-gateway")
+                    .directory(dotenvDir)
                     .ignoreIfMalformed()
                     .ignoreIfMissing()
                     .load();
