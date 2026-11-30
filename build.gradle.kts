@@ -75,6 +75,7 @@ dependencies {
 
 // Patched versions for dependencies flagged by the security scan.
 extra["httpcore5.version"] = "5.4.3"
+extra["httpclient5.version"] = "5.6.3"
 
 dependencyManagement {
 	imports {
@@ -82,6 +83,7 @@ dependencyManagement {
 	}
 	dependencies {
 		dependency("io.github.cdimascio:dotenv-java:3.2.0")
+		dependency("org.apache.httpcomponents:httpclient:4.5.14")
         dependency("org.springframework.boot:spring-boot-configuration-metadata:4.0.10")
         dependency("org.jetbrains:annotations:26.1.0")
         dependency("com.github.ben-manes.caffeine:caffeine:3.2.3")
