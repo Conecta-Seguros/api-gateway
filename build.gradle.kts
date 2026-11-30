@@ -23,6 +23,10 @@ repositories {
 	mavenCentral()
 }
 
+dependencyLocking {
+	lockAllConfigurations()
+}
+
 dependencies {
 	// Spring Boot dependencies
 	implementation("org.springframework.boot:spring-boot-configuration-processor")
